@@ -33,3 +33,6 @@ test_integration.py
 
 # Logs
 *.log
+
+# Documents
+*.pdf
