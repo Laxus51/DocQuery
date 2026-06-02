@@ -22,7 +22,7 @@ export default function ChatInput({ onSend, disabled }) {
     <div className="border-t border-border bg-white w-full flex-shrink-0">
       <form
         onSubmit={handleSubmit}
-        className="max-w-3xl mx-auto flex items-center gap-2 px-6 py-4"
+        className="w-full flex items-center gap-2 px-6 py-4"
       >
         <input
           id="chat-input"

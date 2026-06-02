@@ -1,5 +1,33 @@
 import SourcePill from "./SourcePill";
 
+function formatContent(text) {
+  if (!text) return null;
+  const parts = text.split(/(\[\d+\])/g);
+  return parts.map((part, index) => {
+    const match = part.match(/^\[(\d+)\]$/);
+    if (match) {
+      const num = match[1];
+      return (
+        <span
+          key={`cite-${index}`}
+          className="inline-flex items-center justify-center text-[9px] font-bold text-accent bg-accent/10 border border-accent/20 rounded-full w-3.5 h-3.5 mx-0.5 align-super select-none cursor-default"
+          title={`Source ${num}`}
+        >
+          {num}
+        </span>
+      );
+    }
+    
+    const boldParts = part.split(/(\*\*.*?\*\*)/g);
+    return boldParts.map((bp, bIndex) => {
+      if (bp.startsWith("**") && bp.endsWith("**")) {
+        return <strong key={`bold-${index}-${bIndex}`} className="font-semibold">{bp.slice(2, -2)}</strong>;
+      }
+      return bp;
+    });
+  });
+}
+
 export default function MessageBubble({ role, content, sources }) {
   const isUser = role === "user";
 
@@ -12,7 +40,9 @@ export default function MessageBubble({ role, content, sources }) {
             : "bg-white text-primary border border-border rounded-[16px_16px_16px_4px] shadow-card"
         }`}
       >
-        <p className="text-base px-4 py-3 whitespace-pre-wrap break-words leading-relaxed">{content}</p>
+        <p className="text-base px-4 py-3 whitespace-pre-wrap break-words leading-relaxed">
+          {isUser ? content : formatContent(content)}
+        </p>
 
         {!isUser && sources && sources.length > 0 && (
           <div className="px-4 pb-3 pt-2 border-t border-border bg-row-hover/50">
@@ -20,6 +50,7 @@ export default function MessageBubble({ role, content, sources }) {
               {sources.map((source, i) => (
                 <SourcePill
                   key={i}
+                  index={i + 1}
                   filename={source.filename}
                   pageNumber={source.page_number}
                 />

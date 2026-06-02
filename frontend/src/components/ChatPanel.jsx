@@ -30,7 +30,7 @@ export default function ChatPanel({
             </p>
           </div>
         ) : (
-          <div className="max-w-3xl mx-auto">
+          <div className="w-full">
             {messages.map((msg, i) => (
               <MessageBubble
                 key={i}
@@ -42,7 +42,7 @@ export default function ChatPanel({
 
             {loading && (
               <div className="flex justify-start mb-4">
-                <div className="bg-white border border-border rounded-[12px_12px_12px_2px]">
+                <div className="bg-white border border-border rounded-[16px_16px_16px_4px] shadow-card">
                   <LoadingDots />
                 </div>
               </div>
@@ -55,7 +55,7 @@ export default function ChatPanel({
 
       {chatError && (
         <div className="w-full flex-shrink-0">
-          <div className="max-w-3xl mx-auto px-6">
+          <div className="w-full px-6">
             <p className="text-xs text-error mb-2">{chatError}</p>
           </div>
         </div>

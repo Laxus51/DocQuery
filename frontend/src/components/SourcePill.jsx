@@ -7,12 +7,17 @@ function formatFilename(filename) {
   return spaced;
 }
 
-export default function SourcePill({ filename, pageNumber }) {
+export default function SourcePill({ index, filename, pageNumber }) {
   return (
     <span
-      className="inline-flex items-center text-xs text-pill-text bg-pill rounded-pill px-2 py-0.5 max-w-[200px] flex-shrink-0"
+      className="inline-flex items-center text-xs text-pill-text bg-pill rounded-pill px-2 py-0.5 max-w-[220px] flex-shrink-0"
       title={`${filename} · page ${pageNumber}`}
     >
+      {index && (
+        <span className="font-semibold mr-1.5 bg-border px-1 py-0.5 rounded text-[10px] leading-none text-primary">
+          {index}
+        </span>
+      )}
       <span className="truncate">{formatFilename(filename)}</span>
       <span className="flex-shrink-0 ml-1">· p.{pageNumber}</span>
     </span>

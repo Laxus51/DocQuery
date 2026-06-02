@@ -17,7 +17,9 @@ SYSTEM_PROMPT = """You are a helpful assistant that answers questions based on t
 Rules:
 - Only use information from the provided context to answer the question.
 - If the context doesn't contain enough information to answer, say so clearly.
-- When referencing information, mention which document and page it came from.
+- Cite the sources you use to support your answers. Use bracketed numbers corresponding to the context list, e.g. [1], [2].
+- Place citations at the end of sentences or clauses that use the source information.
+- Only cite the sources you actually used. Do not include raw filenames or pages in the text, only the bracketed numbers.
 - Be concise and accurate."""
 
 HUMAN_PROMPT = """Context from uploaded documents:
@@ -45,12 +47,12 @@ def _build_vectorstore() -> Chroma:
 
 
 def _build_context(docs: list[Document]) -> str:
-    """Format retrieved documents into a context string for the LLM prompt."""
+    """Format retrieved documents into a context string for the LLM prompt with clear indices."""
     parts: list[str] = []
-    for doc in docs:
+    for i, doc in enumerate(docs):
         filename = doc.metadata.get("filename", "unknown")
         page = doc.metadata.get("page_number", 0)
-        parts.append(f"[Source: {filename} | Page {page}]\n{doc.page_content}")
+        parts.append(f"[{i + 1}] Source: {filename} | Page {page}\nContent: {doc.page_content}")
     return "\n\n".join(parts)
 
 
@@ -79,14 +81,14 @@ async def ask_question(question: str) -> ChatResponse:
     2. Retrieve the top-k most relevant chunks via similarity search
     3. Build a prompt with the retrieved context
     4. Generate an answer using gpt-4o-mini
-    5. Return the answer alongside deduplicated source citations
+    5. Parse citations from answer and return only the referenced sources
     """
     metadata_store = load_documents_metadata()
     if not metadata_store:
         raise ValueError("No documents have been uploaded. Please upload at least one PDF first.")
 
     vectorstore = _build_vectorstore()
-    retriever = vectorstore.as_retriever(search_kwargs={"k": 5})
+    retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
     docs: list[Document] = retriever.invoke(question)
 
@@ -112,9 +114,44 @@ async def ask_question(question: str) -> ChatResponse:
     chain = prompt | llm
     response = chain.invoke({"context": context, "question": question})
 
-    sources = _extract_sources(docs)
+    raw_answer = response.content or ""
+    
+    # Parse and normalize citations
+    import re
+    
+    citations = re.findall(r'\[(\d+)\]', raw_answer)
+    unique_citations = []
+    for c in citations:
+        val = int(c)
+        if val not in unique_citations:
+            unique_citations.append(val)
+            
+    final_sources = []
+    index_map = {}
+    for new_idx, old_idx in enumerate(unique_citations, start=1):
+        if 1 <= old_idx <= len(docs):
+            doc = docs[old_idx - 1]
+            filename = doc.metadata.get("filename", "unknown")
+            page_number = doc.metadata.get("page_number", 0)
+            final_sources.append(SourceChunk(
+                filename=filename,
+                page_number=page_number,
+                content=doc.page_content[:300],
+            ))
+            index_map[str(old_idx)] = str(new_idx)
+            
+    def replace_citation(match):
+        old_num = match.group(1)
+        return f"[{index_map[old_num]}]" if old_num in index_map else ""
+        
+    final_answer = re.sub(r'\[(\d+)\]', replace_citation, raw_answer)
+    final_answer = re.sub(r'(?:,\s*)+(?=[.,])', '', final_answer)
+    final_answer = re.sub(r'\s+([.,])', r'\1', final_answer)
+
+    if not final_sources:
+        final_sources = _extract_sources(docs)
 
     return ChatResponse(
-        answer=response.content,
-        sources=sources,
+        answer=final_answer,
+        sources=final_sources,
     )
