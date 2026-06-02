@@ -54,8 +54,10 @@ export default function ChatPanel({
       </div>
 
       {chatError && (
-        <div className="px-6">
-          <p className="text-xs text-error mb-1">{chatError}</p>
+        <div className="w-full flex-shrink-0">
+          <div className="max-w-3xl mx-auto px-6">
+            <p className="text-xs text-error mb-2">{chatError}</p>
+          </div>
         </div>
       )}
 

@@ -1,7 +1,20 @@
+function formatFilename(filename) {
+  const name = filename.replace(/\.pdf$/i, "");
+  const spaced = name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ");
+  if (spaced.length > 24) {
+    return spaced.slice(0, 22) + "…";
+  }
+  return spaced;
+}
+
 export default function SourcePill({ filename, pageNumber }) {
   return (
-    <span className="inline-block text-xs text-pill-text bg-pill rounded-pill px-2 py-0.5 mr-1.5 mb-1">
-      {filename} · p.{pageNumber}
+    <span
+      className="inline-flex items-center text-xs text-pill-text bg-pill rounded-pill px-2 py-0.5 max-w-[200px] flex-shrink-0"
+      title={`${filename} · page ${pageNumber}`}
+    >
+      <span className="truncate">{formatFilename(filename)}</span>
+      <span className="flex-shrink-0 ml-1">· p.{pageNumber}</span>
     </span>
   );
 }

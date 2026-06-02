@@ -6,17 +6,17 @@ export default function MessageBubble({ role, content, sources }) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"} mb-4`}>
       <div
-        className={`max-w-[70%] ${
+        className={`max-w-[80%] md:max-w-[70%] min-w-0 overflow-hidden ${
           isUser
-            ? "bg-accent text-white rounded-[12px_12px_2px_12px]"
-            : "bg-white text-primary border border-border rounded-[12px_12px_12px_2px]"
+            ? "bg-accent text-white rounded-[16px_16px_4px_16px]"
+            : "bg-white text-primary border border-border rounded-[16px_16px_16px_4px] shadow-card"
         }`}
       >
-        <p className="text-base px-4 py-3 whitespace-pre-wrap">{content}</p>
+        <p className="text-base px-4 py-3 whitespace-pre-wrap break-words leading-relaxed">{content}</p>
 
         {!isUser && sources && sources.length > 0 && (
-          <div className="px-4 pb-3 pt-1 border-t border-border">
-            <div className="flex flex-wrap mt-1.5">
+          <div className="px-4 pb-3 pt-2 border-t border-border bg-row-hover/50">
+            <div className="flex flex-wrap items-center gap-1.5 mt-1">
               {sources.map((source, i) => (
                 <SourcePill
                   key={i}
